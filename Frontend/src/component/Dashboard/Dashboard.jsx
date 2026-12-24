@@ -77,7 +77,6 @@ const Dashboard = () => {
         throw new Error('Invalid response structure from server');
       }
     } catch (err) {
-      console.error('Analysis error:', err);
       const serverMsg = err.response?.data?.error || err.response?.data?.message || err.message;
       setErrorMsg(`Analysis failed: ${serverMsg}`);
     } finally {

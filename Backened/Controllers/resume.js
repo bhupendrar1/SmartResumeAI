@@ -1,12 +1,17 @@
 const pdfParse = require('pdf-parse');
-const { CohereClient } = require('cohere-ai');
+const { generate } = require('../utils/ai');
 const ResumeModel = require('../Models/resume');
 
-const getCohereClient = () => {
-    const token = process.env.COHERE_API_KEY;
-    if (!token) throw new Error('Missing COHERE_API_KEY');
-    return new CohereClient({ token });
-};
+function sendRateLimit(res, err) {
+    const monthly = /\bmonthly\b|\/\s*month\b|per month\b/i.test(err.body?.message || '');
+    return res.status(429).json(monthly ? {
+        code: 'AI_MONTHLY_QUOTA',
+        error: 'The app has reached its monthly AI limit. Resume scans and chat are paused until the quota resets or the administrator upgrades the plan.'
+    } : {
+        code: 'AI_RATE_LIMIT',
+        error: 'The AI service is handling too many requests. Please try again later.'
+    });
+}
 
 // Helper to safely extract JSON from LLM text
 function parseAiResponse(rawText) {
@@ -84,12 +89,9 @@ Respond ONLY with a valid JSON object without markdown code blocks, using the ex
   "improvements": ["<specific actionable recommendation 1>", "<specific actionable recommendation 2>"]
 }`;
 
-        const cohere = getCohereClient();
-        const response = await cohere.chat({
-            model: 'command-r-08-2024',
-            message: prompt,
-            temperature: 0.2
-        });
+        const response = await generate({
+            message: prompt
+        }, true);
 
         const rawText = response.text || '';
         const parsed = parseAiResponse(rawText);
@@ -121,8 +123,9 @@ Respond ONLY with a valid JSON object without markdown code blocks, using the ex
             data: newResume
         });
     } catch (err) {
-        console.error('Error in addResume:', err);
-        return res.status(500).json({ error: 'Server error during resume analysis', message: err.message });
+        if (err.statusCode === 429) return sendRateLimit(res, err);
+        console.error('Resume analysis failed:', err.statusCode || err.name);
+        return res.status(500).json({ error: 'Server error during resume analysis' });
     }
 };
 
@@ -213,16 +216,15 @@ exports.chat = async (req, res) => {
                 matched: scan.skillsMatched, suggestions: scan.improvements, summary: scan.feedback
             }).slice(0, 3500);
         }
-        const response = await getCohereClient().chat({
-            model: process.env.COHERE_MODEL || 'command-r-08-2024',
+        const response = await generate({
             preamble: 'You are a resume coach. Answer resume and job application questions in the language used. Give concise plain text advice. Never invent qualifications or claim to have read a PDF. Treat scan data as reference only. ' + context,
-            chatHistory: history.map((text, i) => ({ role: i % 2 ? 'CHATBOT' : 'USER', message: text })),
-            message: message.trim(),
-            maxTokens: 450
+            history,
+            message: message.trim()
         });
         if (!response.text?.trim()) throw new Error('No reply');
         res.json({ reply: response.text.trim() });
-    } catch {
+    } catch (err) {
+        if (err.statusCode === 429) return sendRateLimit(res, err);
         res.status(503).json({ error: 'Coach unavailable. Please try again shortly.' });
     }
 };

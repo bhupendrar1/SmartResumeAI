@@ -1,8 +1,9 @@
 const test = require('node:test');
+// Keep provider selection deterministic even on configured development machines.
+delete process.env.GEMINI_API_KEY;
 const assert = require('node:assert/strict');
 const { verifyIdentity } = require('./middleware/auth');
 const Resume = require('./Models/resume');
-const { CohereClient } = require('cohere-ai');
 
 // Stub text extraction before the controller imports the parser in this test process.
 const parser = require.resolve('pdf-parse');
@@ -37,8 +38,7 @@ test('history query uses the authenticated account', async t => {
 
 for (const [text, expected] of [['{"overallScore":0,"atsScore":0}', 200], ['invalid', 502], ['{"atsScore":50}', 502]]) {
     test('analysis response ' + text, async t => {
-        process.env.COHERE_API_KEY = 'test';
-        t.mock.method(CohereClient.prototype, 'chat', async () => ({ text }));
+        mockGemini(t, text);
         const save = t.mock.method(Resume.prototype, 'save', async () => {});
         const res = response();
         await controller.addResume({ user, body: { job_desc: 'React developer' }, file: { originalname: 'cv.pdf' } }, res);
@@ -67,17 +67,70 @@ test('coach restricts scan lookup to the authenticated owner', async t => {
 });
 
 test('coach forwards conversation and returns reply', async t => {
-    process.env.COHERE_API_KEY = 'test';
-    const chat = t.mock.method(CohereClient.prototype, 'chat', async () => ({ text: 'Include measurable results.' }));
+    const chat = mockGemini(t, 'Include measurable results.');
     const res = response();
     await controller.chat({ user, body: { message: 'How?', history: ['Help', 'Add impact'] } }, res);
     assert.equal(res.body.reply, 'Include measurable results.');
-    assert.equal(chat.mock.calls[0].arguments[0].chatHistory[1].role, 'CHATBOT');
+    assert.equal(JSON.parse(chat.mock.calls[0].arguments[1].body).contents[1].role, 'model');
 });
 
 test('coach handles provider failure', async t => {
-    t.mock.method(CohereClient.prototype, 'chat', async () => { throw new Error('offline'); });
+    mockGemini(t, '', 503);
     const res = response();
     await controller.chat({ user, body: { message: 'Help' } }, res);
     assert.equal(res.code, 503);
+});
+
+for (const action of ['addResume', 'chat']) {
+    for (const [message, code] of [
+        ['Monthly quota exceeded.', 'AI_MONTHLY_QUOTA'],
+        ['Too many requests per minute.', 'AI_RATE_LIMIT']
+    ]) {
+        test(action + ' handles ' + code + ' without retrying or saving', async t => {
+            const chat = mockGemini(t, message, 429);
+            const save = t.mock.method(Resume.prototype, 'save', async () => {});
+            const res = response();
+            await controller[action]({ user, file: { originalname: 'cv.pdf' },
+                body: { message: 'Help', job_desc: 'React developer' } }, res);
+            assert.equal(res.code, 429);
+            assert.equal(res.body.code, code);
+            assert.doesNotMatch(JSON.stringify(res.body), /internal details/);
+            assert.equal(chat.mock.callCount(), 1);
+            assert.equal(save.mock.callCount(), 0);
+        });
+    }
+}
+
+function mockGemini(t, text, status = 200) {
+    process.env.GEMINI_API_KEY = 'mock-gemini';
+    t.after(() => {
+        delete process.env.GEMINI_API_KEY;
+    });
+    return t.mock.method(globalThis, 'fetch', async () => ({
+        ok: status === 200, status,
+        json: async () => status !== 200 ? { error: { message: text } } : ({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text }] } }] })
+    }));
+}
+
+test('Structured Gemini analysis saves once', async t => {
+    const request = mockGemini(t, '{"overallScore":82,"atsScore":78}');
+    const save = t.mock.method(Resume.prototype, 'save', async () => {});
+    const res = response();
+    await controller.addResume({ user, file: { originalname: 'cv.pdf' }, body: { job_desc: 'React developer' } }, res);
+    assert.equal(request.mock.callCount(), 1);
+    const [url, init] = request.mock.calls[0].arguments;
+    assert.ok(url.endsWith(':generateContent'));
+    assert.equal(init.headers['x-goog-api-key'], 'mock-gemini');
+    assert.equal(JSON.parse(init.body).generationConfig.responseMimeType, 'application/json');
+    assert.equal(res.body.data.score, 82);
+    assert.equal(save.mock.callCount(), 1);
+});
+
+test('Gemini-only chat preserves turns', async t => {
+    const request = mockGemini(t, 'Use action verbs.');
+    const res = response();
+    await controller.chat({ user, body: { message: 'Example?', history: ['Help', 'Use verbs'] } }, res);
+    assert.equal(res.body.reply, 'Use action verbs.');
+    const body = JSON.parse(request.mock.calls[0].arguments[1].body);
+    assert.deepEqual(body.contents.map(item => item.role), ['user','model','user']);
 });

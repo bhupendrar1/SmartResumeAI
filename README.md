@@ -10,7 +10,7 @@ SmartResumeAI lets candidates upload a PDF resume, enter a target Job Descriptio
 - 🔐 Google authentication with Firebase
 - 📄 PDF resume upload
 - 📝 Job Description input
-- 🤖 Cohere-powered AI evaluation
+- 🤖 Gemini-powered AI evaluation
 - 📊 Overall resume/job match score
 - 🎯 ATS compatibility score
 - ✅ Matched skills
@@ -45,7 +45,7 @@ Resume PDF + Job Description
    PDF Parser  MongoDB
        │       / Mongoose
        ▼
-    Cohere AI
+    Gemini AI
        │
        ▼
   Resume Analysis
@@ -62,7 +62,7 @@ Resume PDF + Job Description
 
 **Frontend:** React 19, Vite, JavaScript, React Router, Axios, Material UI, Firebase Authentication, CSS/CSS Modules
 
-**Backend:** Node.js, Express.js, MongoDB, Mongoose, Cohere AI, Multer, pdf-parse, Firebase Admin, CORS, dotenv
+**Backend:** Node.js, Express.js, MongoDB, Mongoose, Gemini AI, Multer, pdf-parse, Firebase Admin, CORS, dotenv
 
 **Tools:** Git, GitHub, VS Code, Nodemon
 
@@ -177,7 +177,7 @@ Create local environment files and **never commit secrets**.
 ```env
 PORT=4000
 MONGO_URI=your_mongodb_connection_string
-COHERE_API_KEY=your_cohere_api_key
+GEMINI_API_KEY=your_gemini_api_key
 CLIENT_URL=http://localhost:5173
 ```
 
@@ -230,7 +230,7 @@ http://localhost:5173
 4. Enter the target Job Description.
 5. Start analysis.
 6. PDF text is extracted by the backend.
-7. Cohere evaluates the resume against the JD.
+7. Gemini evaluates the resume against the JD.
 8. Results are stored in MongoDB.
 9. Review scores, skills, strengths, and improvements.
 10. View previous analyses in History.
@@ -250,7 +250,7 @@ http://localhost:5173
 - REST API development
 - MongoDB/Mongoose integration
 - PDF upload and text extraction
-- Generative AI integration with Cohere
+- Generative AI integration with Gemini
 - Firebase authentication
 - Role-based authorization
 - Resume-to-JD matching
