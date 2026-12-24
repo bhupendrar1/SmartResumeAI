@@ -1,17 +1,16 @@
 import { signOut } from 'firebase/auth';
 import { auth } from '../../utils/firebase';
-import styles from './SideBar.module.css';
+import './SideBar.css';
 import ArticleIcon from '@mui/icons-material/Article';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import HistoryIcon from '@mui/icons-material/History';
 import SupervisorAccountIcon from '@mui/icons-material/SupervisorAccount';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AuthContext } from '../../utils/AuthContext';
 
 const SideBar = () => {
-  const location = useLocation();
   const navigate = useNavigate();
   const { userInfo, logoutUser } = useContext(AuthContext);
 
@@ -22,54 +21,36 @@ const SideBar = () => {
   };
 
   return (
-    <div className={styles.sideBar}>
-      <div className={styles.sideBarIcon}>
+    <nav className="workspace-nav" aria-label="Main navigation">
+      <div className="workspace-brand">
         <ArticleIcon sx={{ fontSize: 30 }} />
-        <div className={styles.sideBarTopContent}>ResumeScore AI</div>
+        <span>ResumeScore <b>AI</b></span>
       </div>
 
-      <div className={styles.sideBarOptionsBlock}>
-        <Link
-          to="/dashboard"
-          className={[
-            styles.sideBarOption,
-            location.pathname === '/dashboard' ? styles.selectedOption : '',
-          ].join(' ')}
-        >
+      <div className="workspace-links">
+        <NavLink to="/dashboard">
           <DashboardIcon sx={{ fontSize: 22 }} />
           <div>Dashboard</div>
-        </Link>
+        </NavLink>
 
-        <Link
-          to="/history"
-          className={[
-            styles.sideBarOption,
-            location.pathname === '/history' ? styles.selectedOption : '',
-          ].join(' ')}
-        >
+        <NavLink to="/history">
           <HistoryIcon sx={{ fontSize: 22 }} />
           <div>History</div>
-        </Link>
+        </NavLink>
 
         {userInfo?.role === 'admin' && (
-          <Link
-            to="/admin"
-            className={[
-              styles.sideBarOption,
-              location.pathname === '/admin' ? styles.selectedOption : '',
-            ].join(' ')}
-          >
+          <NavLink to="/admin">
             <SupervisorAccountIcon sx={{ fontSize: 22 }} />
             <div>Admin Hub</div>
-          </Link>
+          </NavLink>
         )}
 
-        <button onClick={handleLogout} className={styles.sideBarOption}>
+        <button onClick={handleLogout} type="button">
           <LogoutIcon sx={{ fontSize: 22 }} />
           <span>Logout</span>
         </button>
       </div>
-    </div>
+    </nav>
   );
 };
 

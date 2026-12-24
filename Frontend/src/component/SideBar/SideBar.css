@@ -1,0 +1,91 @@
+﻿.workspace-nav {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 224px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 24px 16px;
+  background: linear-gradient(170deg, #20203f, #121229);
+  color: white;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 24px;
+  border-bottom: 1px solid #ffffff20;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+  white-space: nowrap;
+}
+.workspace-brand b { color: #b8a9ff; }
+.workspace-brand svg {
+  background: #6c53ed;
+  border-radius: 11px;
+  padding: 6px;
+  width: 38px;
+  height: 38px;
+}
+
+.workspace-links {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 24px;
+  gap: 8px;
+}
+
+.workspace-links a, .workspace-links button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #d1d2e7;
+  font: 600 15px/1.4 "Segoe UI", Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.workspace-links a:hover { background: #ffffff12; color: white; }
+.workspace-links a[aria-current="page"] {
+  background: linear-gradient(115deg, #7558f6, #553bdb);
+  box-shadow: 0 5px 16px #0c082944;
+  color: white;
+}
+.workspace-links button {
+  margin-top: auto;
+  color: #ffc2cd;
+  background: #ff82900d;
+}
+.workspace-links button:hover { background: #ff829026; }
+.workspace-links :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+@media (max-width: 780px) {
+  .workspace-nav {
+    position: static;
+    width: 100%;
+    height: auto;
+    flex: none;
+    padding: 14px 12px 10px;
+  }
+  .workspace-brand { padding-bottom: 12px; }
+  .workspace-links { flex-direction: row; gap: 4px; padding-top: 10px; }
+  .workspace-links a, .workspace-links button {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 9px 2px;
+    font-size: 12px;
+    margin: 0;
+  }
+}
