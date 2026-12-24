@@ -289,3 +289,13 @@ GitHub: [@bhupendrar1](https://github.com/bhupendrar1)
 ---
 
 ⭐ If you find **SmartResumeAI** useful, consider starring the repository.
+
+## Local authentication settings
+
+Google sign-in uses Firebase project ai-resume-mern. Set FIREBASE_PROJECT_ID on the server if you change the client project. Assign admin roles explicitly in MongoDB and review existing roles created by older versions.
+
+For local demos only, use a disposable database and set ENABLE_DEMO=true in Backened/.env and VITE_ENABLE_DEMO=true in Frontend/.env. Restart both processes. Anyone reaching a demo server can obtain admin access to all records. Keep both flags off for real data. Production mode disables backend demo login.
+
+## Email accounts
+
+Enable Email/Password and Google in Firebase Console under Authentication > Sign-in method. Add your frontend host to authorized domains. Register with a name and a password of at least eight characters. Verify the emailed link before logging in. Logging in before verification requests another link. Forgot password sends a Firebase reset link. The backend creates the MongoDB profile on the first verified login.

@@ -1,9 +1,10 @@
+import { lazy, Suspense } from 'react';
 import './App.css';
 import SideBar from './component/SideBar/SideBar';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import Dashboard from './component/Dashboard/Dashboard';
-import History from './component/History/History';
-import Admin from './component/Admin/Admin';
+const Dashboard = lazy(() => import('./component/Dashboard/Dashboard'));
+const History = lazy(() => import('./component/History/History'));
+const Admin = lazy(() => import('./component/Admin/Admin'));
 import Login from './component/Login/Login';
 
 function App() {
@@ -13,12 +14,14 @@ function App() {
   return (
     <div className="App">
       {!isLoginPage && <SideBar />}
+      <Suspense fallback={<p>Loading...</p>}>
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/history" element={<History />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }

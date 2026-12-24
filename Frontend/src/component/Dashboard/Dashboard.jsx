@@ -248,13 +248,13 @@ const Dashboard = () => {
                   padding: 20,
                   borderRadius: 16,
                   backgroundColor: '#f8fafc',
-                  border: `2px solid ${getScoreColor(result.atsScore || 70)}`,
+                  border: `2px solid ${getScoreColor(result.atsScore ?? 0)}`,
                   textAlign: 'center',
                 }}
               >
                 <div style={{ fontSize: 14, color: '#64748b', fontWeight: 600 }}>ATS Compatibility</div>
-                <div style={{ fontSize: 44, fontWeight: 800, color: getScoreColor(result.atsScore || 70), margin: '8px 0' }}>
-                  {result.atsScore || 70}%
+                <div style={{ fontSize: 44, fontWeight: 800, color: getScoreColor(result.atsScore ?? 0), margin: '8px 0' }}>
+                  {result.atsScore ?? 0}%
                 </div>
                 <div style={{ fontSize: 12, color: '#475569' }}>Formatting & Keyword Density</div>
               </div>
@@ -406,7 +406,7 @@ const Dashboard = () => {
             </div>
 
             <div style={{ fontSize: 13, textAlign: 'center', color: '#475569' }}>
-              ATS Match: <strong>{result.atsScore || 70}%</strong>
+              ATS Match: <strong>{result.atsScore ?? 0}%</strong>
             </div>
           </div>
         ) : (

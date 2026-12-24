@@ -6,7 +6,7 @@ const { requireAuth } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminOnly');
 
 // Upload and analyze resume
-router.post('/addResume', upload.single('resume'), requireAuth, ResumeController.addResume);
+router.post('/addResume', requireAuth, upload.single('resume'), ResumeController.addResume);
 
 // Get user resume history
 router.get('/get/:user', requireAuth, ResumeController.getAllResumesForUser);

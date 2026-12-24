@@ -1,3 +1,4 @@
+import { auth } from './firebase';
 import axios from 'axios';
 
 const instance = axios.create({
@@ -5,20 +6,14 @@ const instance = axios.create({
   withCredentials: true,
 });
 
-instance.interceptors.request.use((config) => {
-  try {
-    const rawUser = localStorage.getItem('userInfo');
-    if (rawUser) {
-      const user = JSON.parse(rawUser);
-      if (user._id) config.headers['x-user-id'] = user._id;
-      if (user.email) config.headers['x-user-email'] = user.email;
-    }
-    const token = localStorage.getItem('authToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  } catch (e) {
-    console.error('Error in axios request interceptor:', e);
+instance.interceptors.request.use(async (config) => {
+  if (config.headers.Authorization) return config;
+  const stored = localStorage.getItem('authToken');
+  if (stored?.startsWith('demo-')) {
+    config.headers.Authorization = 'Bearer ' + stored;
+  } else if (stored) {
+    await auth.authStateReady();
+    if (auth.currentUser) config.headers.Authorization = 'Bearer ' + await auth.currentUser.getIdToken();
   }
   return config;
 });

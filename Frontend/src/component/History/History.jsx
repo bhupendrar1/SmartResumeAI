@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './History.module.css';
 import Skeleton from '@mui/material/Skeleton';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -6,35 +6,36 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import CloseIcon from '@mui/icons-material/Close';
-import { AuthContext } from '../../utils/AuthContext';
 import WithAuthHOC from '../../utils/HOC/withAuthHOC';
 import axios from '../../utils/axios';
 
 const History = () => {
-  const { userInfo } = useContext(AuthContext);
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [activeModalData, setActiveModalData] = useState(null);
 
-  const fetchHistory = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const userIdentifier = userInfo?.email || userInfo?._id || 'all';
-      const res = await axios.get(`/api/resume/get/${userIdentifier}`);
-      setResumes(res.data.resumes || []);
-    } catch (err) {
-      console.error('Failed to fetch history:', err);
-      setErrorMsg('Could not load history: ' + (err.response?.data?.error || err.message));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    fetchHistory();
-  }, [userInfo]);
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await axios.get('/api/resume/get/me', { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setErrorMsg('');
+        setResumes(res.data.resumes || []);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('Failed to fetch history:', err);
+        setErrorMsg('Could not load history: ' + (err.response?.data?.error || err.message));
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [refresh]);
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
@@ -65,7 +66,7 @@ const History = () => {
           </p>
         </div>
         <button
-          onClick={fetchHistory}
+          onClick={() => { setLoading(true); setRefresh(value => value + 1); }}
           style={{
             padding: '10px 18px',
             borderRadius: '12px',
@@ -137,7 +138,7 @@ const History = () => {
                         fontWeight: 600
                       }}
                     >
-                      ATS: {item.atsScore || 70}%
+                      ATS: {item.atsScore ?? 0}%
                     </span>
                   </div>
 
@@ -277,7 +278,7 @@ const History = () => {
               </div>
               <div style={{ padding: '16px', borderRadius: 14, backgroundColor: '#eff6ff', flex: 1, textAlign: 'center' }}>
                 <div style={{ fontSize: 12, color: '#1e40af', fontWeight: 600 }}>ATS Compatibility</div>
-                <div style={{ fontSize: 36, fontWeight: 800, color: '#1e40af' }}>{activeModalData.atsScore || 70}%</div>
+                <div style={{ fontSize: 36, fontWeight: 800, color: '#1e40af' }}>{activeModalData.atsScore ?? 0}%</div>
               </div>
             </div>
 

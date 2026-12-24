@@ -1,0 +1,92 @@
+﻿.landing {
+  width:100%; color:#191932; background:white; --accent:#6144e9;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  & button,& a { font:inherit; font-weight:600; font-size:15px; cursor:pointer; text-decoration:none; background:none; border:0; padding:0; color:#494965; display:inline-flex; align-items:center; justify-content:center; gap:9px }
+  & button:hover,& a:hover {color:var(--accent)}
+  & button:disabled {opacity:.6; cursor:wait}
+  & .primary {background:var(--accent); color:white; padding:14px 22px; border-radius:12px; box-shadow:0 6px 14px #6144e922}
+  & .primary:hover {background:#4930c5; color:white}
+  & button svg {font-size:19px}
+  & header {border-bottom:1px solid #ecebf5}
+  & nav,.hero,#steps {padding-inline:max(6%, calc((100% - 1160px)/2))}
+  & nav,.brand,.badge,.reportHead,.tags,.tags span,.scores,.options {display:flex; align-items:center}
+  & nav {height:82px;gap:32px}
+  & .brand {margin-right:auto;font-size:23px;letter-spacing:-1px}
+  & .brand span:last-child {color:var(--accent);margin-left:4px}
+  & .brand span:first-child,.reportHead>span {background:var(--accent);color:white;padding:8px;border-radius:12px;display:grid;margin-right:10px}
+  & .plain {margin-left:20px}
+  & .hero {display:grid;grid-template-columns:1.15fr 1fr;gap:6%;align-items:center;padding-block:84px; background:radial-gradient(ellipse at 80% 50%,#e1dbff,transparent 48%),linear-gradient(105deg,#fcfcff,#f3f2ff)}
+  & .badge {width:fit-content;gap:7px;color:#573ac8;background:#eeeaff;border:1px solid #ded6ff;padding:8px 14px;border-radius:30px;font-size:14px;font-weight:600}
+  & .badge svg,.tip svg {font-size:17px}
+  & h1 {font-size:clamp(44px,5.2vw,76px);letter-spacing:-.06em;line-height:1.06;margin:23px 0}
+  & em {font-style:normal;color:var(--accent)}
+  & p {color:#60617a;line-height:1.65;margin:0}
+  & .pitch p {font-size:19px;max-width:495px;margin-bottom:32px}
+  & .pitch button {padding:18px 25px;font-size:17px;margin-right:26px}
+  & small {display:block;color:#71728a;font-size:14px;margin-top:6px}
+  & .pitch small {margin-top:18px}
+  & article {width:100%;max-width:470px;justify-self:center;background:white;border:1px solid #e2dff5;border-radius:24px;padding:30px;box-shadow:0 28px 60px #41357d1c,0 4px 12px #4337800a}
+  & .reportHead {border-bottom:1px solid #ecebf4;padding-bottom:20px}
+  & .reportHead>span {background:#f0edff;color:var(--accent);padding:12px;margin-right:14px}
+  & .reportHead label {margin-left:auto;color:#686580;background:#f4f4fa;border-radius:6px;font-size:12px;padding:5px 9px}
+  & .scores {gap:26px;padding:24px 0}
+  & .ring {height:120px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#6749ed 86%,#efeefa 0);display:grid;place-items:center}
+  & .ring b {display:grid;place-content:center;text-align:center;background:white;border-radius:50%;width:100px;height:100px;font-size:38px}
+  & .ring small {margin:0;font-weight:400}
+  & .scores>div:last-child {flex:1}
+  & .scores strong {font-size:22px}
+  & .scores small {margin:12px 0 8px}
+  & .bar {height:7px;border-radius:8px;background:linear-gradient(to right,#19b792 92%,#eef0f6 0)}
+  & .switch {display:flex;background:#f5f5fb;border-radius:10px;padding:4px}
+  & .switch button {flex:1;font-size:14px;padding:10px 0}
+  & [aria-pressed=true] {color:var(--accent);background:white;border-radius:8px;box-shadow:0 2px 6px #15103a10}
+  & .tags {gap:6px;margin:18px 0;flex-wrap:wrap}
+  & .tags span {font-size:12px;color:#087959;gap:4px;padding:6px 8px;border-radius:7px;background:#e7faf3;font-weight:600}
+  & .tags svg {font-size:14px}
+  & .tags span:last-child {color:#a05411;background:#fff3dd}
+  & .tip {display:flex;gap:10px;background:#f5f3ff;color:#51438b;padding:14px;line-height:1.45;border-radius:12px;font-size:14px;min-height:69px}
+  & #steps {padding-block:54px 80px;text-align:center}
+  & h2 {font-size:34px;letter-spacing:-1.3px;margin:0 0 32px}
+  & #steps>div {display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+  & #steps svg {color:var(--accent);background:#f2efff;border-radius:16px;padding:12px;font-size:54px}
+  & h3 {margin:12px 0 8px}
+  & dialog {width:min(440px,94%);border:none;border-radius:22px;padding:36px;color:inherit;box-shadow:0 22px 90px #130f4530}
+  & dialog::backdrop {background:#17133a80;backdrop-filter:blur(5px)}
+  & dialog h2 {font-size:26px;margin-bottom:22px}
+  & .close {position:absolute;right:18px;top:16px;padding:6px}
+  & fieldset {display:grid;gap:16px;padding:0;margin:0;border:0;min-width:0}
+  & fieldset label {font-size:14px;font-weight:600}
+  & input {display:block;width:100%;font-weight:400;font-family:inherit;font-size:16px;padding:12px;border-radius:9px;border:1px solid #cfcee0;margin-top:6px;outline-color:var(--accent)}
+  & .options {justify-content:space-between;flex-wrap:wrap;gap:8px}
+  & fieldset button {font-size:14px;color:var(--accent)}
+  & fieldset .primary {color:white}
+  & .google {border:1px solid #deddea;padding:12px;border-radius:12px;color:#282840}
+  & [role=status] {background:#f4f2ff;padding:10px;border-radius:8px;font-size:14px}
+}
+@media(max-width:960px){
+  .landing .hero {grid-template-columns:1fr;gap:40px;padding-block:52px}
+  .landing .pitch {text-align:center}
+  .landing .badge,.landing .pitch p {margin-inline:auto}
+  .landing nav a {display:none}
+  .landing h1 {font-size:clamp(36px,9vw,64px)}
+}
+@media(max-width:650px){
+  .landing nav {height:70px;gap:12px;padding-inline:4%}
+  .landing .brand {font-size:18px}
+  .landing .brand span:first-child {padding:5px;margin-right:5px}
+  .landing .plain {margin:0}
+  .landing nav .primary {padding:10px;font-size:13px}
+  .landing nav button svg,.landing .pitch a {display:none}
+  .landing .pitch button {margin:0}
+  .landing .pitch p {font-size:17px}
+  .landing article {padding:16px}
+  .landing .scores {gap:14px}
+  .landing .ring {height:96px}
+  .landing .ring b {height:80px;width:80px;font-size:30px}
+  .landing .scores strong {font-size:18px}
+  .landing .switch button {font-size:12px}
+  .landing .reportHead b {font-size:14px}
+  .landing .reportHead>span {padding:7px;margin-right:6px}
+  .landing #steps>div {grid-template-columns:1fr}
+  .landing dialog {padding:34px 20px}
+}

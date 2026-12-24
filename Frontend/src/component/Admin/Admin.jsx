@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './Admin.module.css';
 import Skeleton from '@mui/material/Skeleton';
 import GroupIcon from '@mui/icons-material/Group';
@@ -8,12 +8,10 @@ import SearchIcon from '@mui/icons-material/Search';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import CloseIcon from '@mui/icons-material/Close';
-import { AuthContext } from '../../utils/AuthContext';
 import WithAuthHOC from '../../utils/HOC/withAuthHOC';
 import axios from '../../utils/axios';
 
 const Admin = () => {
-  const { userInfo } = useContext(AuthContext);
   const [resumes, setResumes] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,24 +19,28 @@ const Admin = () => {
   const [activeModalData, setActiveModalData] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const fetchAdminData = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const res = await axios.get('/api/resume/get');
-      setResumes(res.data.resumes || []);
-      setStats(res.data.stats || null);
-    } catch (err) {
-      console.error('Failed to fetch admin data:', err);
-      setErrorMsg('Failed to load admin records: ' + (err.response?.data?.error || err.message));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    fetchAdminData();
-  }, []);
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await axios.get('/api/resume/get', { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setErrorMsg('');
+        setResumes(res.data.resumes || []);
+        setStats(res.data.stats || null);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('Failed to fetch admin data:', err);
+        setErrorMsg('Failed to load admin records: ' + (err.response?.data?.error || err.message));
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [refresh]);
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
@@ -47,6 +49,7 @@ const Admin = () => {
     try {
       await axios.delete(`/api/resume/${id}`);
       setResumes((prev) => prev.filter((r) => r._id !== id));
+      setRefresh(value => value + 1);
       if (activeModalData?._id === id) setActiveModalData(null);
     } catch (err) {
       alert('Delete failed: ' + (err.response?.data?.error || err.message));
@@ -78,7 +81,7 @@ const Admin = () => {
           </p>
         </div>
         <button
-          onClick={fetchAdminData}
+          onClick={() => { setLoading(true); setRefresh(value => value + 1); }}
           style={{
             padding: '10px 18px',
             borderRadius: '12px',
@@ -314,7 +317,7 @@ const Admin = () => {
               </div>
               <div style={{ padding: '16px', borderRadius: 14, backgroundColor: '#eff6ff', flex: 1, textAlign: 'center' }}>
                 <div style={{ fontSize: 12, color: '#1e40af', fontWeight: 600 }}>ATS Compatibility</div>
-                <div style={{ fontSize: 36, fontWeight: 800, color: '#1e40af' }}>{activeModalData.atsScore || 70}%</div>
+                <div style={{ fontSize: 36, fontWeight: 800, color: '#1e40af' }}>{activeModalData.atsScore ?? 0}%</div>
               </div>
             </div>
 

@@ -1,46 +1,30 @@
 const UserModel = require('../Models/user');
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const app = initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID || 'ai-resume-mern' });
 
-const requireAuth = async (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization;
-        const userIdHeader = req.headers['x-user-id'];
-        const userEmailHeader = req.headers['x-user-email'];
-
-        let user = null;
-
-        if (userIdHeader) {
-            user = await UserModel.findById(userIdHeader);
-        } else if (userEmailHeader) {
-            user = await UserModel.findOne({ email: userEmailHeader.toLowerCase() });
-        } else if (req.body && req.body.user) {
-            user = await UserModel.findById(req.body.user);
-        }
-
-        // If not found in DB yet but an authorization token or email is provided, create/find fallback
-        if (!user && userEmailHeader) {
-            user = await UserModel.create({
-                name: 'User',
-                email: userEmailHeader.toLowerCase(),
-                role: 'user'
-            });
-        }
-
-        if (!user) {
-            // Check if there is any user in DB, else permit demo/default user for seamless UX
-            const demoUser = await UserModel.findOne();
-            if (demoUser) {
-                req.user = demoUser;
-                return next();
-            }
-            return res.status(401).json({ error: 'Unauthorized: User not found. Please log in.' });
-        }
-
-        req.user = user;
-        next();
-    } catch (err) {
-        console.error('Auth middleware error:', err);
-        return res.status(401).json({ error: 'Authentication failed', details: err.message });
+async function verifyIdentity(req, res, next) {
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+    if (!token) return res.status(401).json({ error: 'Please sign in.' });
+    if (process.env.ENABLE_DEMO === 'true' && process.env.NODE_ENV !== 'production'
+        && ['demo-user', 'demo-admin'].includes(token)) {
+        req.identity = { email: token + '@example.invalid', demo: true };
+        return next();
     }
-};
+    try {
+        const claims = await getAuth(app).verifyIdToken(token);
+        if (!claims.email_verified || !claims.email) throw new Error('Unverified email');
+        req.identity = { email: claims.email.toLowerCase() };
+    } catch {
+        return res.status(401).json({ error: 'Please sign in again.' });
+    }
+    next();
+}
 
-module.exports = { requireAuth };
+const requireAuth = [verifyIdentity, async (req, res, next) => {
+    req.user = await UserModel.findOne({ email: req.identity.email });
+    if (!req.user) return res.status(401).json({ error: 'Please sign in again.' });
+    next();
+}];
+
+module.exports = { requireAuth, verifyIdentity };

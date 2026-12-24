@@ -1,7 +1,6 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 const connectDB = require('./conn');
 
 const app = express();
@@ -33,9 +32,6 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id', 'x-user-email']
 }));
 
-// Static uploads folder
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
 // Routes
 const UserRoutes = require('./Routes/user');
 const ResumeRoutes = require('./Routes/resume');
@@ -50,6 +46,8 @@ app.get('/api/health', (req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
+    if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'PDF exceeds 5 MB.' });
+    if (err.name === 'MulterError') return res.status(400).json({ error: err.message });
     console.error('Unhandled server error:', err);
     res.status(err.status || 500).json({
         error: err.message || 'Internal Server Error'
@@ -57,5 +55,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Backend server is running on http://localhost:${PORT}`);
+    console.log(`Backend server is running on http://localhost:${PORT}`);
 });

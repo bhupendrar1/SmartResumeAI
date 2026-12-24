@@ -1,12 +1,10 @@
-const fs = require('fs');
-const path = require('path');
 const pdfParse = require('pdf-parse');
 const { CohereClient } = require('cohere-ai');
 const ResumeModel = require('../Models/resume');
-const UserModel = require('../Models/user');
 
 const getCohereClient = () => {
-    const token = process.env.COHERE_API_KEY || '9Bj8PUavcdzhDCax8Vl2lggKxAFrAefyNrUan6et';
+    const token = process.env.COHERE_API_KEY;
+    if (!token) throw new Error('Missing COHERE_API_KEY');
     return new CohereClient({ token });
 };
 
@@ -35,38 +33,27 @@ function parseAiResponse(rawText) {
             }
         }
 
-        // Fallback regex extraction if model didn't return strict JSON
-        const scoreMatch = cleanText.match(/(?:overallScore|score):\s*(\d+)/i);
-        const atsMatch = cleanText.match(/atsScore:\s*(\d+)/i);
-        const reasonMatch = cleanText.match(/(?:summary|reason|feedback):\s*([\s\S]*?)(?=\n[A-Z]|$)/i);
-
-        return {
-            overallScore: scoreMatch ? parseInt(scoreMatch[1], 10) : 65,
-            atsScore: atsMatch ? parseInt(atsMatch[1], 10) : 70,
-            summary: reasonMatch ? reasonMatch[1].trim() : cleanText.slice(0, 300),
-            skillsMatched: [],
-            skillsMissing: [],
-            strengths: ['Resume submitted for evaluation'],
-            improvements: ['Optimize keywords to match the target job description']
-        };
+        return null;
     }
 }
 
 exports.addResume = async (req, res) => {
-    let filePath = null;
     try {
         if (!req.file) {
             return res.status(400).json({ error: 'Please upload a PDF resume file.' });
         }
 
         const { job_desc } = req.body;
-        if (!job_desc || job_desc.trim().length < 10) {
+        if (typeof job_desc !== 'string' || job_desc.trim().length < 10) {
             return res.status(400).json({ error: 'Please provide a valid Job Description (minimum 10 characters).' });
         }
 
-        filePath = req.file.path;
-        const dataBuffer = fs.readFileSync(filePath);
-        const pdfData = await pdfParse(dataBuffer);
+        let pdfData;
+        try {
+            pdfData = await pdfParse(req.file.buffer);
+        } catch {
+            return res.status(400).json({ error: 'Could not read PDF. Check for damage or password protection.' });
+        }
 
         const extractedText = (pdfData.text || '').trim();
         if (extractedText.length < 30) {
@@ -75,22 +62,7 @@ exports.addResume = async (req, res) => {
             });
         }
 
-        // Identify current user
-        let currentUser = req.user;
-        if (!currentUser && req.body.user) {
-            currentUser = await UserModel.findById(req.body.user);
-        }
-        if (!currentUser) {
-            currentUser = await UserModel.findOne();
-            if (!currentUser) {
-                currentUser = await UserModel.create({
-                    name: 'Guest User',
-                    email: 'guest@example.com',
-                    role: 'user'
-                });
-            }
-        }
-
+        const currentUser = req.user;
         const prompt = `You are an expert HR Director and ATS (Applicant Tracking System) Specialist.
 Compare the following candidate resume text with the provided Job Description (JD).
 Evaluate keyword alignment, role suitability, ATS formatting compliance, and experience depth.
@@ -120,15 +92,12 @@ Respond ONLY with a valid JSON object without markdown code blocks, using the ex
         });
 
         const rawText = response.text || '';
-        const parsed = parseAiResponse(rawText) || {
-            overallScore: 65,
-            atsScore: 60,
-            summary: 'Resume analyzed against job description.',
-            skillsMatched: [],
-            skillsMissing: [],
-            strengths: ['Relevant domain experience'],
-            improvements: ['Add target keywords from JD']
-        };
+        const parsed = parseAiResponse(rawText);
+        if (![parsed?.overallScore, parsed?.atsScore].every(value =>
+            (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
+            Number.isFinite(Number(value)))) {
+            return res.status(502).json({ error: 'Incomplete analysis. Please retry.' });
+        }
 
         const newResume = new ResumeModel({
             user: currentUser._id,
@@ -136,8 +105,8 @@ Respond ONLY with a valid JSON object without markdown code blocks, using the ex
             userEmail: currentUser.email || '',
             resume_name: req.file.originalname,
             job_desc: job_desc.trim(),
-            score: Math.min(100, Math.max(0, Number(parsed.overallScore) || 50)),
-            atsScore: Math.min(100, Math.max(0, Number(parsed.atsScore) || 50)),
+            score: Math.min(100, Math.max(0, Number(parsed.overallScore))),
+            atsScore: Math.min(100, Math.max(0, Number(parsed.atsScore))),
             feedback: parsed.summary || 'Analysis complete.',
             skillsMatched: Array.isArray(parsed.skillsMatched) ? parsed.skillsMatched : [],
             skillsMissing: Array.isArray(parsed.skillsMissing) ? parsed.skillsMissing : [],
@@ -159,23 +128,11 @@ Respond ONLY with a valid JSON object without markdown code blocks, using the ex
 
 exports.getAllResumesForUser = async (req, res) => {
     try {
-        const userParam = req.params.user;
-        let query = {};
-
-        if (userParam && userParam !== 'undefined' && userParam !== 'null') {
-            if (userParam.includes('@')) {
-                query = { userEmail: userParam.toLowerCase() };
-            } else if (userParam.match(/^[0-9a-fA-F]{24}$/)) {
-                query = { user: userParam };
-            }
+        const target = req.params.user;
+        if (![String(req.user._id), req.user.email, 'me'].includes(target)) {
+            return res.status(403).json({ error: 'Access denied.' });
         }
-
-        // If no match found or query empty, check req.user
-        if (Object.keys(query).length === 0 && req.user) {
-            query = { user: req.user._id };
-        }
-
-        const resumes = await ResumeModel.find(query).sort({ createdAt: -1 });
+        const resumes = await ResumeModel.find({ user: req.user._id }).sort({ createdAt: -1 });
         return res.status(200).json({
             message: 'Your Previous History',
             resumes
@@ -220,6 +177,7 @@ exports.getResumeForAdmin = async (req, res) => {
 exports.deleteResume = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!/^[a-f0-9]{24}$/i.test(id)) return res.status(400).json({ error: 'Invalid resume ID' });
         const resume = await ResumeModel.findById(id);
         if (!resume) {
             return res.status(404).json({ error: 'Resume record not found' });

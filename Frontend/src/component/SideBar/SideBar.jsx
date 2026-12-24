@@ -1,3 +1,5 @@
+import { signOut } from 'firebase/auth';
+import { auth } from '../../utils/firebase';
 import styles from './SideBar.module.css';
 import ArticleIcon from '@mui/icons-material/Article';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -14,6 +16,7 @@ const SideBar = () => {
   const { userInfo, logoutUser } = useContext(AuthContext);
 
   const handleLogout = () => {
+    signOut(auth).catch(() => console.error('Firebase sign-out failed'));
     logoutUser();
     navigate('/');
   };
@@ -22,7 +25,7 @@ const SideBar = () => {
     <div className={styles.sideBar}>
       <div className={styles.sideBarIcon}>
         <ArticleIcon sx={{ fontSize: 48, marginBottom: 1 }} />
-        <div className={styles.sideBarTopContent}>Resume AI</div>
+        <div className={styles.sideBarTopContent}>ResumeScore AI</div>
       </div>
 
       <div className={styles.sideBarOptionsBlock}>
