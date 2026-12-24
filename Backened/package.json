@@ -8,7 +8,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "start": "nodemon index.js"
+    "dev": "nodemon index.js"
   },
   "dependencies": {
     "cohere-ai": "^8.0.0",
