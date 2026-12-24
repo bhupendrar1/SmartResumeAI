@@ -24,7 +24,7 @@ const SideBar = () => {
   return (
     <div className={styles.sideBar}>
       <div className={styles.sideBarIcon}>
-        <ArticleIcon sx={{ fontSize: 48, marginBottom: 1 }} />
+        <ArticleIcon sx={{ fontSize: 30 }} />
         <div className={styles.sideBarTopContent}>ResumeScore AI</div>
       </div>
 
@@ -64,10 +64,10 @@ const SideBar = () => {
           </Link>
         )}
 
-        <div onClick={handleLogout} className={styles.sideBarOption}>
+        <button onClick={handleLogout} className={styles.sideBarOption}>
           <LogoutIcon sx={{ fontSize: 22 }} />
-          <div>Logout</div>
-        </div>
+          <span>Logout</span>
+        </button>
       </div>
     </div>
   );

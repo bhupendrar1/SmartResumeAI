@@ -50,3 +50,34 @@ for (const [text, expected] of [['{"overallScore":0,"atsScore":0}', 200], ['inva
         }
     });
 }
+
+test('chat rejects empty messages', async () => {
+    const res = response();
+    await controller.chat({ user, body: { message: '  ' } }, res);
+    assert.equal(res.code, 400);
+});
+
+test('coach restricts scan lookup to the authenticated owner', async t => {
+    const find = t.mock.method(Resume, 'findOne', async () => null);
+    const res = response();
+    const scanId = 'abcdef123456abcdef123456';
+    await controller.chat({ user, body: { message: 'Help', scanId } }, res);
+    assert.deepEqual(find.mock.calls[0].arguments[0], { _id: scanId, user: user._id });
+    assert.equal(res.code, 404);
+});
+
+test('coach forwards conversation and returns reply', async t => {
+    process.env.COHERE_API_KEY = 'test';
+    const chat = t.mock.method(CohereClient.prototype, 'chat', async () => ({ text: 'Include measurable results.' }));
+    const res = response();
+    await controller.chat({ user, body: { message: 'How?', history: ['Help', 'Add impact'] } }, res);
+    assert.equal(res.body.reply, 'Include measurable results.');
+    assert.equal(chat.mock.calls[0].arguments[0].chatHistory[1].role, 'CHATBOT');
+});
+
+test('coach handles provider failure', async t => {
+    t.mock.method(CohereClient.prototype, 'chat', async () => { throw new Error('offline'); });
+    const res = response();
+    await controller.chat({ user, body: { message: 'Help' } }, res);
+    assert.equal(res.code, 503);
+});

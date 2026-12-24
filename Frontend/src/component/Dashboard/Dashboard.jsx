@@ -1,12 +1,12 @@
 import { useContext, useState } from 'react';
+import CoachCard from './CoachCard';
+import { CoachContext } from './CoachContext';
+import Profile from './Profile';
+import Spark from '@mui/icons-material/AutoAwesome';
+import { Link } from 'react-router-dom';
 import styles from './Dashboard.module.css';
-import CreditScoreRoundedIcon from '@mui/icons-material/CreditScoreRounded';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
-import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import CircularProgress from '@mui/material/CircularProgress';
-import Skeleton from '@mui/material/Skeleton';
 import { AuthContext } from '../../utils/AuthContext';
 import WithAuthHOC from '../../utils/HOC/withAuthHOC';
 import axios from '../../utils/axios';
@@ -14,6 +14,7 @@ import axios from '../../utils/axios';
 const Dashboard = () => {
   const { userInfo } = useContext(AuthContext);
 
+  const { setScanId } = useContext(CoachContext);
   const [file, setFile] = useState(null);
   const [jobDesc, setJobDesc] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,9 @@ const Dashboard = () => {
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const selected = e.target.files[0];
-      if (selected.type !== 'application/pdf' && !selected.name.endsWith('.pdf')) {
+      e.target.value = '';
+      setFile(null);
+      if (selected.type !== 'application/pdf' || !selected.name.toLowerCase().endsWith('.pdf')) {
         setErrorMsg('Only PDF files are allowed!');
         return;
       }
@@ -59,7 +62,6 @@ const Dashboard = () => {
       const formData = new FormData();
       formData.append('resume', file);
       formData.append('job_desc', jobDesc);
-      if (userInfo?._id) formData.append('user', userInfo._id);
 
       const res = await axios.post('/api/resume/addResume', formData, {
         headers: {
@@ -69,6 +71,8 @@ const Dashboard = () => {
 
       if (res.data && res.data.data) {
         setResult(res.data.data);
+        setScanId(res.data.data._id);
+        requestAnimationFrame(() => document.getElementById('analysis')?.scrollIntoView({ block: 'start' }));
       } else {
         throw new Error('Invalid response structure from server');
       }
@@ -81,353 +85,46 @@ const Dashboard = () => {
     }
   };
 
-  const getScoreColor = (score) => {
-    if (score >= 75) return '#10b981'; // Green
-    if (score >= 50) return '#f59e0b'; // Amber
-    return '#ef4444'; // Red
-  };
-
-  return (
-    <div className={styles.Dashboard}>
-      {/* Left Column: Input Form & Results */}
-      <div className={styles.DashboardLeft}>
-        <div className={styles.DashboardHeader}>
-          <div className={styles.DashboardHeaderTitle}>Smart Resume Screening</div>
-          <div className={styles.DashboardHeaderLargeTitle}>Resume Match Score</div>
-        </div>
-
-        <div className={styles.alertInfo}>
-          <div style={{ fontWeight: 600, color: '#1e293b' }}>🔔 Important Instructions:</div>
-          <div className={styles.dashboardInstruction}>
-            <div>📓 Paste the complete job description in the field below.</div>
-            <div>🔗 Only text-based PDF resumes (.pdf) up to 5MB are accepted.</div>
-          </div>
-        </div>
-
-        {errorMsg && (
-          <div
-            style={{
-              backgroundColor: '#fee2e2',
-              color: '#b91c1c',
-              border: '1px solid #f87171',
-              borderRadius: '12px',
-              padding: '12px 18px',
-              marginBottom: '20px',
-              fontSize: '14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <CancelOutlinedIcon fontSize="small" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {/* Upload Block */}
-        <div className={styles.DashboardUploadResume}>
-          <div className={styles.DashboardResumeBlock}>
-            {file ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, overflow: 'hidden' }}>
-                  <CloudUploadIcon sx={{ color: '#10b981', fontSize: 32 }} />
-                  <div>
-                    <div style={{ fontSize: 16, fontWeight: 600, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                      {file.name}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>
-                      {(file.size / 1024).toFixed(1)} KB
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRemoveFile}
-                  style={{
-                    background: '#f1f5f9',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '6px 12px',
-                    cursor: 'pointer',
-                    fontSize: 12,
-                    color: '#ef4444',
-                    fontWeight: 600
-                  }}
-                >
-                  Change
-                </button>
-              </div>
-            ) : (
-              <div style={{ color: '#94a3b8', fontSize: 18 }}>
-                Select your PDF Resume to upload...
-              </div>
-            )}
-          </div>
-
-          <div className={styles.DashboardInputField}>
-            <label htmlFor="inputfield" className={styles.analyzeAIBtn}>
-              {file ? 'Replace PDF' : 'Upload Resume'}
+  return <main className={styles.board}>
+    <div className={styles.wrap}>
+      <header><div><h1>Welcome back, {userInfo?.name?.split(' ')[0] || 'there'}!</h1>
+        <p>See how your resume fits your next role.</p></div>
+        <Link to="/history">Scan history →</Link>
+      </header>
+      <div className={styles.grid}>
+        <div>
+          <section>
+            <h2>New resume scan</h2>
+            <label className={styles.title} htmlFor="cv">1. Your resume</label>
+            <label className={styles.drop}>
+              <input id="cv" type="file" disabled={loading} accept="application/pdf,.pdf" onChange={handleFileChange}/>
+              <CloudUploadIcon fontSize="large"/>
+              <strong>{file ? file.name : 'Choose a PDF to upload'}</strong>
+              <small>{file ? 'Click to replace' : 'Text-based PDF · Up to 5 MB'}</small>
             </label>
-            <input type="file" accept=".pdf" id="inputfield" onChange={handleFileChange} />
-          </div>
+            {file && <button className={styles.link} disabled={loading} onClick={handleRemoveFile}>Remove file</button>}
+            <label className={styles.title} htmlFor="jd">2. Job description</label>
+            <textarea id="jd" disabled={loading} value={jobDesc} onChange={e => setJobDesc(e.target.value)}
+              placeholder="Paste the role, responsibilities and required skills here…" />
+            {errorMsg && <p role="alert">{errorMsg}</p>}
+            <button className={styles.action} disabled={loading} onClick={handleAnalyze}>
+              {loading ? <><CircularProgress size={19} color="inherit"/> Analyzing…</> : <><Spark fontSize="small"/> Analyze resume</>}
+            </button>
+          </section>
+          {result && <section id="analysis" aria-live="polite">
+            <h2>Scan results</h2><p>{result.resume_name}</p>
+            <div className={styles.metrics}><b>{result.score}% match</b><b>{result.atsScore}% ATS</b></div>
+            <p>{result.feedback}</p>
+            {Object.entries({skillsMatched:'Matched skills',skillsMissing:'Missing keywords',strengths:'Strengths',improvements:'Suggested edits'}).map(([key,title]) =>
+              result[key]?.length > 0 && <div key={key}><h3>{title}</h3><ul>{result[key].map((item,i) => <li key={i}>{item}</li>)}</ul></div>)}
+          </section>}
         </div>
-
-        {/* Job Description Textarea */}
-        <div className={styles.jobDesc}>
-          <textarea
-            className={styles.textArea}
-            placeholder="Paste the target Job Description (JD) here..."
-            rows={8}
-            value={jobDesc}
-            onChange={(e) => setJobDesc(e.target.value)}
-          />
-
-          <button
-            type="button"
-            className={styles.AnalyzeBtn}
-            onClick={handleAnalyze}
-            disabled={loading}
-            style={{
-              opacity: loading ? 0.7 : 1,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              flexDirection: 'column',
-              border: '3px solid black'
-            }}
-          >
-            {loading ? (
-              <>
-                <CircularProgress size={32} sx={{ color: 'white' }} />
-                <span style={{ fontSize: 12, marginTop: 4 }}>Analyzing...</span>
-              </>
-            ) : (
-              'Analyze'
-            )}
-          </button>
-        </div>
-
-        {/* Dynamic In-Depth Analysis Breakdown */}
-        {result && (
-          <div
-            style={{
-              marginTop: '40px',
-              backgroundColor: 'white',
-              borderRadius: '24px',
-              padding: '30px',
-              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.08)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 24, color: '#1e293b' }}>Detailed AI Evaluation</h2>
-              <span style={{ fontSize: 12, color: '#64748b' }}>
-                Resume: <strong>{result.resume_name}</strong>
-              </span>
-            </div>
-
-            {/* Score Badges Row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 25 }}>
-              <div
-                style={{
-                  padding: 20,
-                  borderRadius: 16,
-                  backgroundColor: '#f8fafc',
-                  border: `2px solid ${getScoreColor(result.score)}`,
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: 14, color: '#64748b', fontWeight: 600 }}>Overall Match Score</div>
-                <div style={{ fontSize: 44, fontWeight: 800, color: getScoreColor(result.score), margin: '8px 0' }}>
-                  {result.score}%
-                </div>
-                <div style={{ fontSize: 12, color: '#475569' }}>
-                  {result.score >= 75 ? 'Strong Candidate Fit' : result.score >= 50 ? 'Moderate Alignment' : 'Low Keyword Match'}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  padding: 20,
-                  borderRadius: 16,
-                  backgroundColor: '#f8fafc',
-                  border: `2px solid ${getScoreColor(result.atsScore ?? 0)}`,
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: 14, color: '#64748b', fontWeight: 600 }}>ATS Compatibility</div>
-                <div style={{ fontSize: 44, fontWeight: 800, color: getScoreColor(result.atsScore ?? 0), margin: '8px 0' }}>
-                  {result.atsScore ?? 0}%
-                </div>
-                <div style={{ fontSize: 12, color: '#475569' }}>Formatting & Keyword Density</div>
-              </div>
-            </div>
-
-            {/* Executive Summary */}
-            <div style={{ marginBottom: 25, padding: 18, backgroundColor: '#f1f5f9', borderRadius: 14 }}>
-              <div style={{ fontWeight: 700, fontSize: 15, color: '#1e293b', marginBottom: 6 }}>
-                Executive Assessment
-              </div>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: '#334155' }}>
-                {result.feedback}
-              </p>
-            </div>
-
-            {/* Skills Matched */}
-            {result.skillsMatched && result.skillsMatched.length > 0 && (
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: '#10b981', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                  <CheckCircleIcon fontSize="small" /> Matched Skills ({result.skillsMatched.length})
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {result.skillsMatched.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        padding: '6px 12px',
-                        backgroundColor: '#dcfce7',
-                        color: '#166534',
-                        borderRadius: 20,
-                        fontSize: 13,
-                        fontWeight: 600,
-                      }}
-                    >
-                      ✓ {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Skills Missing */}
-            {result.skillsMissing && result.skillsMissing.length > 0 && (
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                  <CancelOutlinedIcon fontSize="small" /> Missing / Recommended Keywords ({result.skillsMissing.length})
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {result.skillsMissing.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        padding: '6px 12px',
-                        backgroundColor: '#fee2e2',
-                        color: '#991b1b',
-                        borderRadius: 20,
-                        fontSize: 13,
-                        fontWeight: 600,
-                      }}
-                    >
-                      + {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Key Strengths */}
-            {result.strengths && result.strengths.length > 0 && (
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: '#1e293b', marginBottom: 8 }}>
-                  💪 Key Candidate Strengths:
-                </div>
-                <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
-                  {result.strengths.map((str, idx) => (
-                    <li key={idx}>{str}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Actionable Improvements */}
-            {result.improvements && result.improvements.length > 0 && (
-              <div style={{ marginBottom: 10 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: '#b45309', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <LightbulbOutlinedIcon fontSize="small" /> Recommended Resume Optimizations:
-                </div>
-                <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
-                  {result.improvements.map((imp, idx) => (
-                    <li key={idx}>{imp}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Right Column: User Profile & Quick Score Summary */}
-      <div className={styles.DashboardRight}>
-        <div className={styles.DashboardRightTopCard}>
-          <div>AI Resume Screener</div>
-          <img
-            className={styles.profileImg}
-            src={
-              userInfo?.photoUrl ||
-              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
-            }
-            alt="Profile"
-          />
-          <h2 style={{ margin: '4px 0', fontSize: 20 }}>{userInfo?.name || 'Candidate'}</h2>
-          <span style={{ fontSize: 13, color: '#64748b' }}>{userInfo?.email || 'Logged in'}</span>
-          <span
-            style={{
-              marginTop: 8,
-              fontSize: 11,
-              padding: '3px 10px',
-              borderRadius: 12,
-              backgroundColor: userInfo?.role === 'admin' ? '#fde047' : '#e2e8f0',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-            }}
-          >
-            {userInfo?.role || 'user'}
-          </span>
-        </div>
-
-        {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
-            <Skeleton variant="rectangular" sx={{ borderRadius: '20px' }} width="100%" height={180} />
-            <Skeleton variant="rectangular" sx={{ borderRadius: '20px' }} width="100%" height={120} />
-          </div>
-        ) : result ? (
-          <div className={styles.DashboardRightTopCard}>
-            <div style={{ fontSize: 18, color: '#64748b' }}>Latest Score</div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: 10,
-                margin: '12px 0',
-              }}
-            >
-              <h1 style={{ fontSize: 48, margin: 0, color: getScoreColor(result.score) }}>
-                {result.score}%
-              </h1>
-              <CreditScoreRoundedIcon sx={{ fontSize: 36, color: getScoreColor(result.score) }} />
-            </div>
-
-            <div style={{ fontSize: 13, textAlign: 'center', color: '#475569' }}>
-              ATS Match: <strong>{result.atsScore ?? 0}%</strong>
-            </div>
-          </div>
-        ) : (
-          <div
-            style={{
-              padding: '24px',
-              borderRadius: '20px',
-              backgroundColor: '#ffffff',
-              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)',
-              textAlign: 'center',
-              fontSize: 14,
-              color: '#64748b',
-            }}
-          >
-            <CreditScoreRoundedIcon sx={{ fontSize: 44, color: '#cbd5e1', marginBottom: 1 }} />
-            <div>Upload your PDF and click <strong>Analyze</strong> to see your match score and instant suggestions.</div>
-          </div>
-        )}
+        <aside>
+          <Profile user={userInfo}/>
+          <CoachCard/>
+        </aside>
       </div>
     </div>
-  );
+  </main>;
 };
-
 export default WithAuthHOC(Dashboard);

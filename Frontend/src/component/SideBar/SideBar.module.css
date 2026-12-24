@@ -1,76 +1,15 @@
-.sideBar {
-    width: 260px;
-    background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
-    color: white;
-    min-height: 100vh;
-    flex-shrink: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-sizing: border-box;
-}
-
-.sideBarIcon {
-    padding: 30px 24px 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.sideBarTopContent {
-    font-size: 20px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.sideBarOptionsBlock {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 0 14px;
-}
-
-.sideBarOption {
-    padding: 14px 18px;
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    color: #94a3b8;
-    text-decoration: none;
-    border-radius: 12px;
-    transition: all 0.2s ease;
-}
-
-.sideBarOption:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.05);
-    transform: translateX(4px);
-}
-
-.selectedOption {
-    background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.2));
-    border: 1px solid rgba(168, 85, 247, 0.4);
-    color: #ffffff !important;
-}
-
-@media screen and (max-width: 780px) {
-    .sideBar {
-        width: 100%;
-        min-height: auto;
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .sideBarOptionsBlock {
-        flex-direction: row;
-        flex-wrap: wrap;
-        padding-bottom: 14px;
-    }
+﻿.sideBar {width:220px;flex-shrink:0;background:#191931;color:white;min-height:100vh;font-family:"Segoe UI",Arial,sans-serif}
+.sideBarIcon,.sideBarOption {display:flex;align-items:center;gap:12px}
+.sideBarIcon {padding:32px 18px;font-weight:700;letter-spacing:-.7px;font-size:19px}
+.sideBarIcon svg {color:#b5aaff}
+.sideBarOptionsBlock {display:flex;flex-direction:column;gap:7px;padding:15px}
+.sideBarOption {font:inherit;font-size:15px;font-weight:600;background:none;border:0;color:#cbcbe1;border-radius:12px;padding:14px 16px;text-decoration:none;cursor:pointer}
+.sideBarOption:hover {background:#303050;color:white}
+.selectedOption,.selectedOption:hover {background:#6549e9;color:white}
+@media(max-width:780px){
+  .sideBar {width:100%;min-height:auto}
+  .sideBarIcon {padding:14px 18px 0}
+  .sideBarOptionsBlock {flex-direction:row;flex-wrap:wrap;padding:10px;gap:4px}
+  .sideBarOption {padding:10px;gap:6px;font-size:13px}
+  .sideBarOption svg {font-size:18px}
 }

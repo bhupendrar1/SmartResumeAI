@@ -1,196 +1,119 @@
-.Dashboard {
-    flex: 1;
-    min-height: 100vh;
-    overflow-y: auto;
-    padding: 40px;
-    display: flex;
-    justify-content: space-between;
-    background-color: #f1f5f9;
-    box-sizing: border-box;
+﻿.board {
+  flex:1;min-width:0;background:#f6f6fd;color:#20213d;padding:clamp(20px,3vw,52px);
+  --purple:#6045e7;overflow-wrap:anywhere;font-family:"Segoe UI",Arial,sans-serif;
+}
+.wrap {max-width:1220px;margin:auto}
+.board header,.profile,.action,.coach form,.board h2,.metrics {display:flex;align-items:center;gap:12px}
+.board header {justify-content:space-between;margin-bottom:30px;flex-wrap:wrap}
+.board h1 {margin:0;font-size:clamp(26px,2.3vw,36px);letter-spacing:-1px}
+.board h2 {font-size:21px;letter-spacing:-.5px;margin:0}
+.board p,.board li {line-height:1.55;color:#60637d;margin:6px 0}
+.board small {display:block;color:#71738a;margin-top:6px;font-size:13px}
+.board a,.link {color:var(--purple);text-decoration:none;font-weight:600;font-size:14px}
+.board button,.link,.drop {cursor:pointer}
+.board button {border:0;font-family:inherit}
+.board button:disabled {opacity:.55;cursor:default}
+.grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:24px}
+.board section {border:1px solid #e6e6f2;border-radius:22px;background:white;padding:clamp(20px,2vw,32px);box-shadow:0 8px 24px #38306e08;scroll-margin:22px}
+.board section+section {margin-top:22px}
+.title {display:block;font-size:15px;font-weight:600;margin:24px 0 12px}
+.drop {display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 12px;border:2px dashed #c8befb;background:#faf9ff;border-radius:16px;color:var(--purple);gap:5px}
+.drop strong {max-width:100%}
+.drop:hover {background:#f3f0ff}
+.board input[type=file] {position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within,.link:focus-within {outline:2px solid var(--purple)}
+.board textarea,.coach form {border:1px solid #dcdcea;border-radius:14px}
+.board textarea {width:100%;display:block;resize:vertical;min-height:162px;padding:16px;font-family:inherit;font-size:15px;line-height:1.6;outline-color:var(--purple)}
+.action,.coach form button {color:white;background:var(--purple);border-radius:12px;justify-content:center}
+.action {padding:16px;width:100%;font-size:16px;font-weight:600;margin-top:22px}
+.action:hover,.coach form button:hover {background:#4931c5}
+.board [role=alert] {color:#aa2441}
+.metrics {margin:20px 0;flex-wrap:wrap}
+.metrics b {flex:1;text-align:center;padding:20px 8px;background:#eeebff;color:#5438cf;border-radius:14px;font-size:21px}
+.metrics b+b {background:#e2faf4;color:#11765e}
+.profile>div:last-child {min-width:0}
+.avatar {flex:none;width:68px;height:68px;border-radius:50%;background:linear-gradient(140deg,#9479ff,#4933bc);color:white;font-weight:700;font-size:23px;display:grid;place-items:center;overflow:hidden}
+.avatar img {width:100%;height:100%;object-fit:cover}
+.link {display:inline-block;margin:9px 12px 0 0;padding:0;background:none;font-size:13px}
+.coach h2 svg {color:var(--purple)}
+.log {margin:18px 0;max-height:310px;min-height:200px;overflow:auto;font-size:14px;scrollbar-width:thin}
+.log p {border-radius:14px 14px 14px 3px;padding:13px;background:#f5f5fb;color:#35374e;white-space:pre-wrap;margin:0 10% 12px 0}
+.log .mine {margin:0 0 12px 10%;background:var(--purple);color:white;border-radius:14px 14px 3px 14px}
+.log button {background:white;border:1px solid #d9d1ff;color:#5741cc;border-radius:18px;padding:9px 12px;margin:4px;font-size:13px}
+.log button:hover {background:#f1edff}
+.coach form {padding:7px}
+.coach form:focus-within {border-color:var(--purple)}
+.coach form input {flex:1;min-width:0;padding-left:6px;border:none;outline:none;font:inherit;font-size:14px}
+.coach form button {display:grid;place-items:center;padding:10px}
+@media(max-width:1080px){
+  .grid {grid-template-columns:100%}
+  .grid aside {display:contents}
+  .grid aside section:first-child {grid-row:1}
+  .grid aside .coach {margin-top:0}
+}
+@media(max-width:520px){
+  .board {padding:16px}
+  .board header {margin:10px 0 20px}
+  .avatar {width:54px;height:54px}
+  .metrics b {font-size:16px}
 }
 
-.DashboardLeft {
-    width: 70%;
-    padding: 30px;
-    height: 100%;
-    height: fit-content;
-    box-sizing: border-box;
-    background-color: #f4f6fa;
-    border-radius: 20px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-
+.board:not(.panel) {padding-bottom:100px}
+.launcher {
+  position:fixed;z-index:15;right:22px;bottom:max(22px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:9px;padding:15px 22px;
+  border:1px solid #a496ff;border-radius:30px;color:white;font:700 16px "Segoe UI",sans-serif;
+  cursor:pointer;background:linear-gradient(145deg,#8970ff,#4820d0);
+  box-shadow:inset 0 2px 3px #ffffff50,0 4px #391da9,0 12px 28px #4a2db843;
 }
-
-.DashboardHeaderTitle {
-    font-size: 26px;
-    font-weight: 600;
+.panel {
+  position:fixed;inset:auto 20px 20px auto;margin:0;padding:0;
+  width:min(400px,calc(100vw - 40px));max-height:90dvh;overflow:auto;
+  border:none;border-radius:24px;box-shadow:0 24px 80px #17153d55;
 }
-
-.DashboardHeaderLargeTitle {
-    font-size: 52px;
+.panel::backdrop {background:#15133144}
+.panel .coach {padding:24px}
+.panel h2 {padding-right:36px}
+.panel .dismiss {position:absolute;right:15px;top:17px;border-radius:50%;background:#f1effc;color:#443992;padding:7px;display:grid}
+.panel .log {min-height:0;height:min(40dvh,340px);max-height:none}
+.panel .log button {border:1px solid #d9d1ff}
+.board .studio {
+  text-align:center;overflow:hidden;perspective:750px;
+  background:radial-gradient(ellipse at 50% 20%,#eeeaff,#e2dcff 45%,#f7f5ff 88%);
+  border-color:#d8cfff;box-shadow:inset 0 2px 1px white,0 5px #ded8f9,0 16px 36px #45319014;
 }
-
-.alertInfo {
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 30px;
-    padding: 15px 20px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    margin: 40px 0;
-    font-size: 16px;
-    background-color: white;
+.studio h2 {justify-content:center}
+.studio p {font-size:15px;max-width:300px;margin:10px auto 18px}
+.studio button {padding:12px 22px;background:white;border-radius:14px;font-size:15px;font-weight:700;color:#5434cd;box-shadow:0 3px #c9bcff,0 8px 20px #41338117}
+.stage {height:165px;display:grid;place-items:center;position:relative;transform-style:preserve-3d}
+.stage::before {content:'';position:absolute;bottom:9px;width:120px;height:18px;background:radial-gradient(ellipse,#51429b55,transparent 70%);filter:blur(3px)}
+.bot {position:relative;width:120px;height:125px;transform-style:preserve-3d;transform:rotateX(var(--pitch,5deg)) rotateY(var(--yaw,-12deg));transition:transform .22s ease-out}
+.shell,.body {position:absolute;background:radial-gradient(ellipse at 35% 20%,white 20%,#ebeaff 55%,#aba0ea 85%);box-shadow:inset 2px 3px 4px white,inset -3px -5px 8px #7368c354,0 8px 14px #4a3c9e36}
+.shell {inset:0 0 auto;height:86px;border-radius:44% 44% 39% 39%;transform:translateZ(16px);transform-style:preserve-3d}
+.shell::before,.shell::after {content:'';position:absolute;top:31px;width:16px;height:34px;border-radius:12px;background:linear-gradient(110deg,#bcb1ff,#5434d5);transform:translateZ(-10px)}
+.shell::before {left:-8px}
+.shell::after {right:-8px}
+.face {position:absolute;inset:15px 11px 12px;border-radius:42%;background:linear-gradient(155deg,#504780,#171435 58%);transform:translateZ(9px);display:flex;justify-content:center;align-items:center;gap:31px;box-shadow:inset 0 4px 8px #151034,0 2px white}
+.face i {height:19px;width:9px;background:#84ffff;border-radius:8px;box-shadow:0 0 12px #50faff}
+.face::after {content:'';position:absolute;bottom:13px;width:13px;height:6px;border-bottom:3px solid #84ffff;border-radius:50%}
+.body {inset:79px 25px 0;border-radius:42% 42% 55% 55%}
+.body::after {content:'';position:absolute;inset:18px 26px auto;height:7px;border-radius:6px;background:#7456ee}
+.bot span {position:absolute;left:-49px;top:62px;color:#8562ff;font-size:32px;transform:translateZ(30px)}
+.bot span:last-child {left:auto;right:-42px;top:2px;color:#ffae38;font-size:27px}
+@media(prefers-reduced-motion:no-preference){
+  .bot {animation:floatBot 4s ease-in-out infinite}
+  .action,.launcher,.studio button,.drop,.avatar {transition:transform .2s,box-shadow .2s}
+  .launcher:hover,.studio button:hover,.action:hover {transform:translateY(-3px)}
+  .launcher:active,.studio button:active,.action:active {transform:translateY(2px)}
+  .drop:hover {transform:perspective(750px) rotateX(3deg);box-shadow:0 10px 18px #5244b111}
+  .avatar:hover {transform:perspective(400px) rotateY(-18deg) scale(1.08)}
+  .panel[open] {animation:revealChat .22s ease-out}
 }
-
-.dashboardInstruction {
-    margin-left: 40px;
+@keyframes floatBot {50%{translate:0 -7px}}
+@keyframes revealChat {from{opacity:0;transform:translateY(15px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.bot {transform:rotateY(-10deg);transition:none}}
+@media(max-width:520px){
+  .panel {inset:auto 10px 12px auto;width:calc(100vw - 20px);max-width:none}
+  .panel .coach {padding:20px 16px}
+  .launcher {right:14px;bottom:16px;padding:12px 16px}
 }
-
-.DashboardUploadResume {
-    display: flex;
-    justify-content: space-between;
-    gap: 30px;
-}
-
-
-.DashboardResumeBlock {
-    width: 65%;
-    background-color: white;
-    border-radius: 30px;
-    padding: 15px 30px;
-    box-sizing: border-box;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    font-size: 22px;
-}
-
-.DashboardInputField {
-    display: flex;
-    align-items: center;
-}
-
-.analyzeAIBtn {
-    font-size: 18px;
-    cursor: pointer;
-    padding: 20px 40px;
-    color: white;
-    font-weight: 700;
-    background: linear-gradient(90deg, #fca326, #f94a6b);
-    border-radius: 30px;
-    border: 3px solid black;
-}
-
-input {
-    display: none;
-}
-
-.jobDesc {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 30px;
-    box-sizing: border-box;
-}
-
-.textArea {
-    outline: none;
-    border-radius: 20px;
-    border: 2px solid rgb(14, 14, 97);
-    padding: 10px 20px;
-    box-sizing: border-box;
-    width: 65%;
-    resize: none;
-}
-
-.AnalyzeBtn {
-    width: 150px;
-    height: 150px;
-    border: 3px solid black;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 100%;
-    background: linear-gradient(90deg, #fca326, #f94a6b);
-    font-size: 22px;
-    color: white;
-    cursor: pointer;
-}
-
-.DashboardRight {
-    width: 25%;
-    height: fit-content;
-    box-sizing: border-box;
-    background-color: #f4f6fa;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 20px;
-
-}
-
-.DashboardRightTopCard{
-    border-radius: 20px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    
-}
-
-.DashboardRightTopCard  div:first-child{
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.profileImg{
-    width: 85px ;
-    height: 85px;
-    border-radius: 100%;
-    margin: 20px 0;
-}
-
-@media screen and (max-width:780px){
-    .Dashboard{
-        flex-direction: column;
-    }
-    .DashboardLeft{
-        width: 100%;
-    }
-    .DashboardHeaderTitle{
-        font-size: 26px;
-    }
-    .DashboardHeaderLargeTitle{
-        font-size: 34px;
-    }
-    .DashboardRight{
-        width: 100%;
-        margin-top: 30px;
-    }
-    .DashboardUploadResume{
-        flex-direction: column;
-    }
-    .DashboardResumeBlock{
-        width: 100%;
-    }
-    .DashboardInputField{
-        width: 100%;
-    }
-    label{
-        width: 100%;
-        text-align: center;
-    }
-    .jobDesc{
-        flex-direction: column;
-        gap: 20px;
-    }
-    .textArea{
-        width: 100%;
-    }
-    .AnalyzeBtn{
-        border-radius: 30px;
-        width: 100%;
-        height: fit-content;
-        padding: 15px;
-        box-sizing: border-box;
-    }
-}
-

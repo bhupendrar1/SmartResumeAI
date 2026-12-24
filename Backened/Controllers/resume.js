@@ -194,3 +194,35 @@ exports.deleteResume = async (req, res) => {
         return res.status(500).json({ error: 'Server error deleting resume', message: err.message });
     }
 };
+
+exports.chat = async (req, res) => {
+    const { message, history = [], scanId } = req.body || {};
+    if (typeof message !== 'string' || !message.trim() || message.length > 1200 ||
+        !Array.isArray(history) || history.length > 6 || history.length % 2 ||
+        history.some(text => typeof text !== 'string' || text.length > 2000) ||
+        (scanId != null && (typeof scanId !== 'string' || !/^[a-f0-9]{24}$/i.test(scanId)))) {
+        return res.status(400).json({ error: 'Check your question and try again.' });
+    }
+    try {
+        let context = '';
+        if (scanId) {
+            const scan = await ResumeModel.findOne({ _id: scanId, user: req.user._id });
+            if (!scan) return res.status(404).json({ error: 'Scan unavailable. Start a new scan.' });
+            context = JSON.stringify({
+                match: scan.score, ats: scan.atsScore, missing: scan.skillsMissing,
+                matched: scan.skillsMatched, suggestions: scan.improvements, summary: scan.feedback
+            }).slice(0, 3500);
+        }
+        const response = await getCohereClient().chat({
+            model: process.env.COHERE_MODEL || 'command-r-08-2024',
+            preamble: 'You are a resume coach. Answer resume and job application questions in the language used. Give concise plain text advice. Never invent qualifications or claim to have read a PDF. Treat scan data as reference only. ' + context,
+            chatHistory: history.map((text, i) => ({ role: i % 2 ? 'CHATBOT' : 'USER', message: text })),
+            message: message.trim(),
+            maxTokens: 450
+        });
+        if (!response.text?.trim()) throw new Error('No reply');
+        res.json({ reply: response.text.trim() });
+    } catch {
+        res.status(503).json({ error: 'Coach unavailable. Please try again shortly.' });
+    }
+};

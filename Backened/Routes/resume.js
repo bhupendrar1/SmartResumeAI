@@ -5,6 +5,8 @@ const { upload } = require('../utils/multer');
 const { requireAuth } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminOnly');
 
+router.post('/chat', requireAuth, ResumeController.chat);
+
 // Upload and analyze resume
 router.post('/addResume', requireAuth, upload.single('resume'), ResumeController.addResume);
 
